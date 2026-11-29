@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS — AI Processing Core</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../static/style.css" />
+</head>
+<body>
+
+  <!-- ── Three.js canvas ── -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- ── Scanline overlay ── -->
+  <div class="scanlines"></div>
+
+  <!-- ── HUD corners ── -->
+  <div class="hud-corner hud-tl"></div>
+  <div class="hud-corner hud-tr"></div>
+  <div class="hud-corner hud-bl"></div>
+  <div class="hud-corner hud-br"></div>
+
+  <!-- ── Main wrapper ── -->
+  <div class="viewport">
+
+    <!-- ── Header ── -->
+    <header class="site-header">
+      <div class="logo">
+        <span class="logo-bracket">[</span>
+        <span class="logo-text">NEXUS</span>
+        <span class="logo-bracket">]</span>
+        <span class="logo-sub">AI PROCESSING CORE v2.4.1</span>
+      </div>
+      <div class="header-status">
+        <span class="pulse-dot"></span>
+        <span class="status-text">SYSTEM ONLINE</span>
+      </div>
+    </header>
+
+    <!-- ── Glass card ── -->
+    <main class="glass-card" id="main-card">
+
+      <!-- Card header bar -->
+      <div class="card-header-bar">
+        <div class="bar-dots">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </div>
+        <span class="bar-title">// NEURAL PIPELINE INTERFACE</span>
+        <span class="bar-id">PID: 0x4E58</span>
+      </div>
+
+      <!-- Step tracker -->
+      <div class="step-track">
+        <div class="step active" id="step-1"><span class="step-n">01</span><span class="step-l">INGEST</span></div>
+        <div class="step-line"></div>
+        <div class="step" id="step-2"><span class="step-n">02</span><span class="step-l">SELECT</span></div>
+        <div class="step-line"></div>
+        <div class="step" id="step-3"><span class="step-n">03</span><span class="step-l">MODEL</span></div>
+        <div class="step-line"></div>
+        <div class="step" id="step-4"><span class="step-n">04</span><span class="step-l">OUTPUT</span></div>
+      </div>
+
+      <!-- ── Button grid ── -->
+      <div class="btn-grid">
+
+        <!-- BUTTON 1 — Upload JSON -->
+        <div class="btn-module" id="mod-upload">
+          <button class="neon-btn" id="btn-upload" aria-label="Choose File">
+            <span class="btn-icon">⬆</span>
+            <span class="btn-label">Choose the File</span>
+            <span class="btn-hint">JSON only</span>
+            <span class="btn-glow"></span>
+          </button>
+          <!-- Hidden file input — still needed to open OS file picker -->
+          <input type="file" id="file-input" accept=".json" hidden />
+          <div class="mod-status" id="upload-status"></div>
+        </div>
+
+        <!-- BUTTON 2 — Select Columns -->
+        <div class="btn-module" id="mod-columns">
+          <button class="neon-btn" id="btn-columns" aria-label="Select Columns" disabled>
+            <span class="btn-icon">⊞</span>
+            <span class="btn-label">Choose Select Columns</span>
+            <span class="btn-hint">Pick fields</span>
+            <span class="btn-glow"></span>
+          </button>
+          <!-- Dropdown -->
+          <div class="dropdown" id="col-dropdown" hidden>
+            <div class="dropdown-header">
+              <span>Available Columns</span>
+              <button class="dd-close" id="col-dd-close">✕</button>
+            </div>
+            <div class="col-list" id="col-list"></div>
+            <div class="dropdown-footer">
+              <button class="dd-action" id="col-confirm">Confirm Selection</button>
+            </div>
+          </div>
+          <!-- Tags -->
+          <div class="tag-row" id="col-tags"></div>
+        </div>
+
+        <!-- BUTTON 3 — Choose Algorithm -->
+        <div class="btn-module" id="mod-algo">
+          <button class="neon-btn" id="btn-algo" aria-label="Choose Algorithm" disabled>
+            <span class="btn-icon">⬡</span>
+            <span class="btn-label">Choose Algo</span>
+            <span class="btn-hint">Select model</span>
+            <span class="btn-glow"></span>
+          </button>
+          <!-- Dropdown -->
+          <div class="dropdown" id="algo-dropdown" hidden>
+            <div class="dropdown-header">
+              <span>ML Algorithms</span>
+              <button class="dd-close" id="algo-dd-close">✕</button>
+            </div>
+            <div class="algo-list" id="algo-list"></div>
+          </div>
+          <div class="mod-status" id="algo-status"></div>
+        </div>
+
+        <!-- BUTTON 4 — Download -->
+        <div class="btn-module" id="mod-download">
+          <button class="neon-btn neon-btn--cyan" id="btn-download" aria-label="Download Results" disabled>
+            <span class="btn-icon">⬇</span>
+            <span class="btn-label">Download</span>
+            <span class="btn-hint">Export results</span>
+            <span class="btn-glow"></span>
+          </button>
+          <div class="mod-status" id="download-status"></div>
+        </div>
+
+      </div><!-- /btn-grid -->
+
+      <!-- ── Status Log Panel ── -->
+      <div class="log-panel" id="log-panel">
+        <div class="log-header">
+          <span class="log-header-dot"></span>
+          <span class="log-header-title">// SYSTEM LOG</span>
+          <span class="log-header-count" id="log-count">0 events</span>
+          <button class="log-clear" id="log-clear">CLEAR</button>
+        </div>
+        <div class="log-body" id="log-body">
+          <div class="log-empty">Awaiting user action…</div>
+        </div>
+      </div>
+
+      <!-- ── Error banner ── -->
+      <div class="error-banner" id="error-banner" hidden>
+        <span class="err-icon">⚠</span>
+        <span class="err-msg" id="err-msg"></span>
+        <button class="err-close" id="err-close">✕</button>
+      </div>
+
+      <!-- ── Loading overlay ── -->
+      <div class="processing-overlay" id="proc-overlay" hidden>
+        <div class="proc-inner">
+          <div class="proc-ring"></div>
+          <div class="proc-ring proc-ring--2"></div>
+          <div class="proc-ring proc-ring--3"></div>
+          <p class="proc-label" id="proc-label">INITIALISING PIPELINE…</p>
+          <div class="proc-bar-wrap"><div class="proc-bar" id="proc-bar"></div></div>
+        </div>
+      </div>
+
+      <!-- ── Result panel ── -->
+      <section class="result-panel" id="result-panel" hidden>
+        <div class="result-header">
+          <span class="rh-marker">▶</span>
+          <span class="rh-title">PIPELINE RESULTS</span>
+          <span class="rh-time" id="rh-time"></span>
+        </div>
+
+        <div class="result-meta">
+          <div class="meta-item"><span class="meta-key">FILE</span><span class="meta-val" id="r-file">—</span></div>
+          <div class="meta-item"><span class="meta-key">COLUMNS</span><span class="meta-val" id="r-cols">—</span></div>
+          <div class="meta-item"><span class="meta-key">ALGORITHM</span><span class="meta-val" id="r-algo">—</span></div>
+          <div class="meta-item"><span class="meta-key">STATUS</span><span class="meta-val status-ok" id="r-status">—</span></div>
+        </div>
+
+        <div class="result-preview">
+          <div class="preview-label">// RESULT PREVIEW (first 5 rows)</div>
+          <div class="table-wrap">
+            <table class="data-table" id="preview-table"></table>
+          </div>
+        </div>
+      </section>
+
+    </main><!-- /glass-card -->
+
+    <footer class="site-footer">
+      <span>NEXUS CORE © 2025</span>
+      <span class="footer-sep">|</span>
+      <span>THREE.JS r128</span>
+      <span class="footer-sep">|</span>
+      <span id="footer-clock"></span>
+    </footer>
+
+  </div><!-- /viewport -->
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="../static/script.js"></script>
+</body>
+</html>
